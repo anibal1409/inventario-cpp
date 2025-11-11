@@ -2,6 +2,7 @@
 #define PRODUCTO_H
 
 #include <odb/core.hxx>
+#include <odb/traits.hxx>
 #include <string>
 
 #pragma db object

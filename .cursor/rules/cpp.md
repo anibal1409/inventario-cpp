@@ -112,6 +112,12 @@
 - Implementar move constructor y move assignment operator para clases que manejan recursos
 - Usar `move` cuando transfieras ownership de objetos
 
+## ViewModel Guidelines
+- Coloca los view models en `src/viewmodels/` y utiliza el sufijo `VM` (por ejemplo, `UserVM`).
+- Proporciona un mapper dedicado (`FooViewModelMapper`) que convierta el modelo de dominio en el view model, calculando propiedades derivadas (ej.: `statusText`, `roleText`, `fullName`).
+- Evita calcular textos o lógica de presentación en la UI; utiliza las propiedades expuestas por el view model.
+- Reutiliza los view models en todos los puntos de la aplicación que interactúen con la vista.
+
 ## Cumplimiento Obligatorio
 
 - **ANTES** de cualquier implementación, revisar y aplicar todas las reglas aplicables

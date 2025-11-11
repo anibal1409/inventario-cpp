@@ -29,7 +29,7 @@ bool DatabaseManager::openConnection(const std::string& host, const std::string&
     lastError_.clear();
 
     try {
-      odb::schema_catalog::create_schema(*database_, true);
+      odb::schema_catalog::create_schema(*database_, "", false);
     } catch (const odb::exception&) {
       // Es posible que el esquema ya exista; ignoramos la excepción.
     }

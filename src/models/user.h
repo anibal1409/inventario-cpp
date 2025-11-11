@@ -1,9 +1,7 @@
 #ifndef USER_H
 #define USER_H
 
-#include <chrono>
 #include <odb/core.hxx>
-#include <odb/mysql/traits/chrono.hxx>
 #include <string>
 
 /**
@@ -12,7 +10,7 @@
  * Mapea la tabla `users` descrita en `database_schema_mysql.sql`, incluyendo
  * credenciales, datos personales, rol y metadatos de auditoría.
  */
-#pragma db object
+#pragma db object table("users")
 class User {
 public:
   /**
@@ -106,11 +104,11 @@ public:
   /**
    * @brief Devuelve la fecha de creación del registro.
    */
-  std::chrono::system_clock::time_point getCreatedAt() const;
+  const std::string& getCreatedAt() const;
   /**
    * @brief Devuelve la fecha de última actualización.
    */
-  std::chrono::system_clock::time_point getUpdatedAt() const;
+  const std::string& getUpdatedAt() const;
 
 private:
   friend class odb::access;
@@ -161,18 +159,17 @@ private:
    */
   bool isActive_{true};
 
-#pragma db column("created_at") default("CURRENT_TIMESTAMP") type("TIMESTAMP") read_only
+#pragma db column("created_at") default("CURRENT_TIMESTAMP") type("TIMESTAMP") transient
   /**
-   * @brief Marca temporal de creación (administrada por la base de datos).
+   * @brief Marca temporal de creación (no mapeada automáticamente; se puede completar manualmente).
    */
-  std::chrono::system_clock::time_point createdAt_;
+  std::string createdAt_;
 
-#pragma db column("updated_at") default("CURRENT_TIMESTAMP") type("TIMESTAMP")                     \
-  on_update("CURRENT_TIMESTAMP") read_only
+#pragma db column("updated_at") default("CURRENT_TIMESTAMP") type("TIMESTAMP") transient
   /**
-   * @brief Marca temporal de la última modificación (administrada por la base de datos).
+   * @brief Marca temporal de la última modificación (no mapeada automáticamente).
    */
-  std::chrono::system_clock::time_point updatedAt_;
+  std::string updatedAt_;
 };
 
 inline User::User(const std::string& username, const std::string& password,
@@ -241,11 +238,11 @@ inline void User::setActive(bool active) {
   isActive_ = active;
 }
 
-inline std::chrono::system_clock::time_point User::getCreatedAt() const {
+inline const std::string& User::getCreatedAt() const {
   return createdAt_;
 }
 
-inline std::chrono::system_clock::time_point User::getUpdatedAt() const {
+inline const std::string& User::getUpdatedAt() const {
   return updatedAt_;
 }
 

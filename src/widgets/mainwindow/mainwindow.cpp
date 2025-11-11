@@ -34,7 +34,8 @@ void MainWindow::loadEnvironmentDefaults() {
     const QFileInfo info(path);
     if (info.exists() && info.isFile()) {
       try {
-        dotenv::init(path.toStdString(), true);
+        const std::string pathStr = path.toStdString();
+        dotenv::init(pathStr.c_str());
         loaded = true;
         break;
       } catch (const std::exception&) {

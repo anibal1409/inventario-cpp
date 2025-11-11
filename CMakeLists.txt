@@ -11,15 +11,9 @@ set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_CURRENT_SOURCE_DIR}/ui)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(FetchContent)
-
-FetchContent_Declare(
-  dotenv_cpp
-  GIT_REPOSITORY https://github.com/astallinger/dotenv-cpp.git
-  GIT_TAG v1.1.0
-)
-
-FetchContent_MakeAvailable(dotenv_cpp)
+set(BUILD_DOCS OFF CACHE BOOL "Disable docs for dotenv-cpp" FORCE)
+set(BUILD_TESTS OFF CACHE BOOL "Disable tests for dotenv-cpp" FORCE)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/dotenv-cpp)
 
 find_program(ODB_COMPILER odb REQUIRED)
 find_path(
@@ -34,6 +28,7 @@ find_path(
 set(ODB_HEADERS
   ${CMAKE_CURRENT_SOURCE_DIR}/src/models/producto.h
   ${CMAKE_CURRENT_SOURCE_DIR}/src/models/user.h
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/viewmodels/user_vm.h
 )
 
 set(ODB_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/odb)
@@ -44,10 +39,22 @@ foreach(ODB_HEADER ${ODB_HEADERS})
   get_filename_component(ODB_NAME ${ODB_HEADER} NAME_WE)
   set(ODB_CXX ${ODB_GENERATED_DIR}/${ODB_NAME}-odb.cxx)
   set(ODB_HXX ${ODB_GENERATED_DIR}/${ODB_NAME}-odb.hxx)
-  set(ODB_IXX ${ODB_GENERATED_DIR}/${ODB_NAME}-odb.ixx)
+
+  set(USER_COPY_COMMANDS)
+  if(ODB_NAME STREQUAL "user")
+    set(USER_COPY_COMMANDS
+      COMMAND ${CMAKE_COMMAND} -E make_directory ${ODB_GENERATED_DIR}/models
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+              ${ODB_GENERATED_DIR}/user-odb.hxx ${ODB_GENERATED_DIR}/models/user-odb.hxx
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+              ${ODB_GENERATED_DIR}/user-odb.cxx ${ODB_GENERATED_DIR}/models/user-odb.cxx
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+              ${ODB_GENERATED_DIR}/user-odb.ixx ${ODB_GENERATED_DIR}/models/user-odb.ixx
+    )
+  endif()
 
   add_custom_command(
-    OUTPUT ${ODB_CXX} ${ODB_HXX} ${ODB_IXX}
+    OUTPUT ${ODB_CXX} ${ODB_HXX}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${ODB_GENERATED_DIR}
     COMMAND ${CMAKE_COMMAND} -E env
             ODB_GCC_PLUGIN_PATH=${ODB_GCC_PLUGIN_DIR}
@@ -55,17 +62,18 @@ foreach(ODB_HEADER ${ODB_HEADERS})
             --database mysql
             --generate-query
             --generate-schema
-            --std c++17
+            --std c++14
             --output-dir ${ODB_GENERATED_DIR}
             -I${CMAKE_CURRENT_SOURCE_DIR}/src
             ${ODB_HEADER}
+    ${USER_COPY_COMMANDS}
     DEPENDS ${ODB_HEADER}
     COMMENT "Ejecutando ODB para ${ODB_HEADER}"
     VERBATIM
   )
 
   list(APPEND ODB_GENERATED_SOURCES ${ODB_CXX})
-  list(APPEND ODB_GENERATED_HEADERS ${ODB_HXX} ${ODB_IXX})
+  list(APPEND ODB_GENERATED_HEADERS ${ODB_HXX})
 endforeach()
 
 set(PROJECT_SOURCES
@@ -78,19 +86,26 @@ set(PROJECT_SOURCES
   src/core/database/database_manager.h
   src/core/database/odb_session.cpp
   src/core/database/odb_session.h
+  src/viewmodels/user_vm.cpp
+  src/viewmodels/user_vm.h
+  src/core/database/database_config.cpp
+  src/core/database/database_config.h
+  src/services/user_service.cpp
+  src/services/user_service.h
   src/models/producto.h
   src/models/user.h
   ${ODB_GENERATED_SOURCES}
-  ${ODB_GENERATED_HEADERS}
   ui/mainwindow.ui
   ui/usermanagementwindow.ui
 )
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Core)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Core)
 
 include_directories(
   src
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/models
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/viewmodels
   ${ODB_GENERATED_DIR}
 )
 
@@ -126,7 +141,36 @@ target_link_libraries(
     ${ODB_LIB}
     ${ODB_MYSQL_LIB}
     ${MYSQL_LIB}
-    dotenv-cpp::dotenv-cpp
+    dotenv
+)
+
+add_executable(
+  seed_users
+  tools/seed_users.cpp
+  src/core/database/database_manager.cpp
+  src/core/database/odb_session.cpp
+  src/core/database/database_config.cpp
+  src/viewmodels/user_vm.cpp
+  src/services/user_service.cpp
+  ${ODB_GENERATED_SOURCES}
+)
+
+target_include_directories(
+  seed_users
+  PRIVATE
+    src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/models
+    ${ODB_GENERATED_DIR}
+)
+
+target_link_libraries(
+  seed_users
+  PRIVATE
+    Qt${QT_VERSION_MAJOR}::Core
+    ${ODB_LIB}
+    ${ODB_MYSQL_LIB}
+    ${MYSQL_LIB}
+    dotenv
 )
 
 if(${QT_VERSION} VERSION_LESS 6.1.0)

@@ -39,9 +39,6 @@
       </item>
       <item>
        <widget class="QComboBox" name="roleComboBox">
-        <property name="placeholderText">
-         <string>Filtrar por rol</string>
-        </property>
         <item>
          <property name="text">
           <string>Todos los roles</string>
@@ -62,16 +59,6 @@
           <string>Vendedor</string>
          </property>
         </item>
-       </widget>
-      </item>
-      <item>
-       <widget class="QCheckBox" name="activeOnlyCheckBox">
-        <property name="text">
-         <string>Solo activos</string>
-        </property>
-        <property name="checked">
-         <bool>true</bool>
-        </property>
        </widget>
       </item>
       <item>
@@ -128,54 +115,12 @@
         <string>Actualizado</string>
        </property>
       </column>
+      <column>
+       <property name="text">
+        <string>Acciones</string>
+       </property>
+      </column>
      </widget>
-    </item>
-    <item>
-     <layout class="QHBoxLayout" name="actionsLayout">
-      <item>
-       <spacer name="horizontalSpacer">
-        <property name="orientation">
-         <enum>Qt::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>40</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
-      </item>
-      <item>
-       <widget class="QPushButton" name="viewButton">
-        <property name="text">
-         <string>Ver detalles</string>
-        </property>
-        <property name="enabled">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="editButton">
-        <property name="text">
-         <string>Editar</string>
-        </property>
-        <property name="enabled">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="deactivateButton">
-        <property name="text">
-         <string>Desactivar</string>
-        </property>
-        <property name="enabled">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-     </layout>
     </item>
    </layout>
   </widget>
