@@ -1,0 +1,67 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+*.pro.user
+*.pro.user.*
+
+# Compiled files
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+
+# Qt specific
+*.qmlc
+*.jsc
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.autosave
+*.pro.user.*
+
+# Qt Creator
+*.pro.user
+*.pro.user.*
+*.creator.user
+*.creator.user.*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# Release files
+release/
+debug/
+
+# Testing
+*.gcda
+*.gcno
+*.gcov
+
+# Environment configuration
+.env
